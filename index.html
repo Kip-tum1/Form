@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registration Form</title>
+
+  <!-- Google Fonts: DM Serif Display for headings, DM Sans for body text -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =============================================================
+       DESIGN TOKENS  (CSS custom properties / variables)
+       Define all colours, fonts, and sizes in one place so they
+       are easy to change globally without hunting through the file.
+    ============================================================= */
+    :root {
+      /* Colours */
+      --color-background  : #f7f4ef;   /* page background */
+      --color-card        : #ffffff;   /* form card background */
+      --color-text        : #1a1a18;   /* primary text */
+      --color-text-muted  : #7a7a72;   /* secondary / placeholder text */
+      --color-border      : #e0ddd6;   /* default input border */
+      --color-accent      : #2a6b4f;   /* brand green — buttons, focus rings */
+      --color-accent-light: #e8f4ee;   /* light tint of accent */
+      --color-error       : #c0392b;   /* error red */
+      --color-error-light : #fdf0ee;   /* light tint of error */
+      --color-success     : #2a6b4f;   /* same as accent — used for valid state */
+
+      /* Typography */
+      --font-heading: 'DM Serif Display', serif;
+      --font-body   : 'DM Sans', sans-serif;
+
+      /* Misc */
+      --border-radius : 10px;
+      --card-shadow   : 0 8px 48px rgba(0, 0, 0, 0.09);
+      --transition    : 0.22s ease;    /* standard animation speed */
+    }
+
+
+    /* =============================================================
+       RESET  —  remove browser default spacing; use border-box
+    ============================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+
+    /* =============================================================
+       PAGE LAYOUT  —  centre the card vertically and horizontally
+    ============================================================= */
+    body {
+      background     : var(--color-background);
+      font-family    : var(--font-body);
+      min-height     : 100vh;
+      display        : flex;
+      align-items    : center;
+      justify-content: center;
+      padding        : 2rem 1rem;
+    }
+
+    /* Decorative dot-grid pattern layered behind everything */
+    body::before {
+      content          : '';
+      position         : fixed;
+      inset            : 0;         /* shorthand for top/right/bottom/left: 0 */
+      background-image : radial-gradient(circle, #c5bfb3 1px, transparent 1px);
+      background-size  : 28px 28px;
+      opacity          : 0.35;
+      pointer-events   : none;      /* clicks pass through this decorative layer */
+      z-index          : 0;
+    }
+
+
+    /* =============================================================
+       CARD  —  the white container that holds the form
+    ============================================================= */
+    .card {
+      position     : relative;
+      z-index      : 1;             /* sit above the dot-grid background */
+      background   : var(--color-card);
+      border-radius: var(--border-radius);
+      box-shadow   : var(--card-shadow);
+      width        : 100%;
+      max-width    : 500px;
+      overflow     : hidden;        /* keeps the top stripe inside rounded corners */
+      animation    : slideUpFadeIn 0.55s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    /* Card slides up and fades in on page load */
+    @keyframes slideUpFadeIn {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Thin decorative gradient stripe at the very top of the card */
+    .card-stripe {
+      height    : 5px;
+      background: linear-gradient(90deg, var(--color-accent), #4aab7f);
+    }
+
+    /* Inner padding for all card content */
+    .card-body {
+      padding: 2.5rem 2.5rem 2rem;
+    }
+
+
+    /* =============================================================
+       CARD HEADER  —  title and subtitle above the form fields
+    ============================================================= */
+    .card-header {
+      margin-bottom: 2rem;
+    }
+
+    .card-header h1 {
+      font-family   : var(--font-heading);
+      font-size     : 2rem;
+      color         : var(--color-text);
+      letter-spacing: -0.01em;
+      line-height   : 1.1;
+      margin-bottom : 0.4rem;
+    }
+
+    .card-header p {
+      color      : var(--color-text-muted);
+      font-size  : 0.875rem;
+      font-weight: 300;
+    }
+
+
+    /* =============================================================
+       FORM GROUP  —  wraps one label + input + error message.
+       Each group fades in with a small staggered delay so the
+       fields appear one after another on load.
+    ============================================================= */
+    .form-group {
+      margin-bottom: 1.4rem;
+      animation    : fieldFadeIn 0.4s ease both;
+    }
+
+    /* Stagger each field's entrance using nth-child */
+    .form-group:nth-child(1) { animation-delay: 0.05s; }
+    .form-group:nth-child(2) { animation-delay: 0.10s; }
+    .form-group:nth-child(3) { animation-delay: 0.15s; }
+    .form-group:nth-child(4) { animation-delay: 0.20s; }
+    .form-group:nth-child(5) { animation-delay: 0.25s; }
+
+    @keyframes fieldFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Label row — field name on the left, optional hint on the right */
+    .form-group label {
+      display        : flex;
+      align-items    : center;
+      justify-content: space-between;
+      font-size      : 0.775rem;
+      font-weight    : 600;
+      letter-spacing : 0.07em;
+      text-transform : uppercase;
+      color          : var(--color-text);
+      margin-bottom  : 0.45rem;
+    }
+
+    /* Small grey hint shown beside a label (e.g. phone format example) */
+    .label-hint {
+      font-weight   : 300;
+      letter-spacing: 0;
+      text-transform: none;
+      color         : var(--color-text-muted);
+      font-size     : 0.75rem;
+    }
+
+
+    /* =============================================================
+       INPUT WRAPPER  —  positions the ✓/✕ status icon inside the input
+    ============================================================= */
+    .input-wrapper {
+      position: relative;           /* anchor for absolutely-placed children */
+    }
+
+    /* Base style shared by all text inputs */
+    .input-wrapper input {
+      width        : 100%;
+      background   : var(--color-background);
+      border       : 1.5px solid var(--color-border);
+      border-radius: var(--border-radius);
+      /* Right padding reserves space so text never overlaps the status icon */
+      padding      : 0.75rem 2.6rem 0.75rem 1rem;
+      font-family  : var(--font-body);
+      font-size    : 0.9rem;
+      color        : var(--color-text);
+      outline      : none;
+      transition   : border-color var(--transition),
+                     background   var(--transition),
+                     box-shadow   var(--transition);
+    }
+
+    .input-wrapper input::placeholder {
+      color: #b5b2ab;
+    }
+
+    /* Highlight the input when the user clicks into it */
+    .input-wrapper input:focus {
+      border-color: var(--color-accent);
+      background  : #fff;
+      box-shadow  : 0 0 0 3px var(--color-accent-light);
+    }
+
+    /* ✓ / ✕ icon that appears inside the right edge of the input */
+    .status-icon {
+      position      : absolute;
+      right         : 0.85rem;
+      top           : 50%;
+      transform     : translateY(-50%);
+      font-size     : 1rem;
+      pointer-events: none;         /* clicking the icon passes through to the input */
+      opacity       : 0;            /* invisible by default; shown via .valid/.invalid */
+      transition    : opacity var(--transition);
+    }
+
+    /* Eye button to show / hide the password text */
+    .password-toggle-btn {
+      position  : absolute;
+      right     : 0.75rem;
+      top       : 50%;
+      transform : translateY(-50%);
+      background: none;
+      border    : none;
+      cursor    : pointer;
+      color     : var(--color-text-muted);
+      display   : flex;
+      align-items    : center;
+      justify-content: center;
+      padding   : 0.2rem;
+      transition: color var(--transition);
+    }
+
+    .password-toggle-btn:hover {
+      color: var(--color-text);
+    }
+
+
+    /* =============================================================
+       VALIDATION STATE STYLES
+       When JS adds .valid or .invalid to .form-group, these rules
+       change the input border, background, and reveal the status icon.
+    ============================================================= */
+
+    /* ── Valid state: green border + ✓ icon ── */
+    .form-group.valid .input-wrapper input {
+      border-color: var(--color-success);
+      background  : #fff;
+    }
+
+    .form-group.valid .status-icon {
+      opacity: 1;
+      color  : var(--color-success);
+    }
+
+    /* ── Invalid state: red border + light red background + ✕ icon ── */
+    .form-group.invalid .input-wrapper input {
+      border-color: var(--color-error);
+      background  : var(--color-error-light);
+      box-shadow  : 0 0 0 3px rgba(192, 57, 43, 0.08);
+    }
+
+    .form-group.invalid .status-icon {
+      opacity: 1;
+      color  : var(--color-error);
+    }
+
+
+    /* =============================================================
+       FIELD MESSAGE  —  error text displayed below an invalid input
+    ============================================================= */
+    .field-message {
+      font-size  : 0.78rem;
+      margin-top : 0.4rem;
+      min-height : 1rem;            /* keeps layout stable even when empty */
+      display    : flex;
+      align-items: center;
+      gap        : 0.3rem;
+      transition : opacity var(--transition);
+    }
+
+    .field-message.error  { color: var(--color-error); }
+    .field-message.hint   { color: var(--color-text-muted); }
+    .field-message.hidden { opacity: 0; pointer-events: none; }
+
+
+    /* =============================================================
+       PASSWORD STRENGTH INDICATOR
+       Four bar segments + a text label below the password field.
+    ============================================================= */
+    .strength-bar-container {
+      display   : flex;
+      gap       : 4px;
+      margin-top: 0.5rem;
+    }
+
+    /* Each individual bar segment */
+    .strength-bar-container span {
+      flex         : 1;
+      height       : 3px;
+      border-radius: 99px;
+      background   : var(--color-border);   /* grey until JS colours them */
+      transition   : background 0.3s ease;
+    }
+
+    /* Text label e.g. "Weak", "Strong" — updated by JS */
+    .strength-label {
+      font-size  : 0.75rem;
+      margin-top : 0.3rem;
+      font-weight: 500;
+      color      : var(--color-text-muted);
+      transition : color 0.3s;
+    }
+
+
+    /* =============================================================
+       SUBMIT BUTTON
+    ============================================================= */
+    .btn-submit {
+      width         : 100%;
+      margin-top    : 0.5rem;
+      padding       : 0.9rem;
+      background    : var(--color-accent);
+      color         : #fff;
+      font-family   : var(--font-body);
+      font-size     : 0.9rem;
+      font-weight   : 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border        : none;
+      border-radius : var(--border-radius);
+      cursor        : pointer;
+      transition    : background  var(--transition),
+                      transform   var(--transition),
+                      box-shadow  var(--transition);
+      position      : relative;
+      overflow      : hidden;       /* contains the ripple effect inside the button */
+      animation     : fieldFadeIn 0.4s 0.3s ease both;
+    }
+
+    .btn-submit:hover {
+      background: #1f5239;
+      box-shadow: 0 6px 24px rgba(42, 107, 79, 0.3);
+      transform : translateY(-1px);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);     /* button presses down on click */
+    }
+
+    /* Expanding circle that appears inside the button on click */
+    .btn-submit .ripple {
+      position     : absolute;
+      border-radius: 50%;
+      background   : rgba(255, 255, 255, 0.25);
+      transform    : scale(0);
+      animation    : rippleExpand 0.5s linear;
+      pointer-events: none;
+    }
+
+    @keyframes rippleExpand {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+
+    /* =============================================================
+       SUCCESS SCREEN  —  shown after a valid form submission
+    ============================================================= */
+    .success-screen {
+      display        : none;        /* hidden until JS adds .show */
+      flex-direction : column;
+      align-items    : center;
+      justify-content: center;
+      text-align     : center;
+      padding        : 3.5rem 2.5rem;
+      animation      : slideUpFadeIn 0.5s ease both;
+    }
+
+    .success-screen.show {
+      display: flex;
+    }
+
+    /* Circle containing the checkmark icon */
+    .success-icon-circle {
+      width          : 72px;
+      height         : 72px;
+      border-radius  : 50%;
+      background     : var(--color-accent-light);
+      display        : flex;
+      align-items    : center;
+      justify-content: center;
+      margin-bottom  : 1.5rem;
+      /* Spring-like overshoot entrance animation */
+      animation      : popIn 0.5s 0.1s cubic-bezier(.34, 1.56, .64, 1) both;
+    }
+
+    .success-icon-circle svg {
+      width          : 34px;
+      height         : 34px;
+      stroke         : var(--color-accent);
+      fill           : none;
+      stroke-width   : 2.5;
+      stroke-linecap : round;
+      stroke-linejoin: round;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.5); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .success-screen h2 {
+      font-family  : var(--font-heading);
+      font-size    : 1.8rem;
+      color        : var(--color-text);
+      margin-bottom: 0.5rem;
+    }
+
+    .success-screen p {
+      color      : var(--color-text-muted);
+      font-size  : 0.9rem;
+      font-weight: 300;
+      max-width  : 300px;
+      line-height: 1.6;
+    }
+
+    /* "Back to form" button */
+    .btn-reset {
+      margin-top   : 2rem;
+      padding      : 0.7rem 2rem;
+      background   : transparent;
+      border       : 1.5px solid var(--color-border);
+      border-radius: var(--border-radius);
+      font-family  : var(--font-body);
+      font-size    : 0.85rem;
+      font-weight  : 500;
+      cursor       : pointer;
+      color        : var(--color-text);
+      transition   : border-color var(--transition), background var(--transition);
+    }
+
+    .btn-reset:hover {
+      border-color: var(--color-accent);
+      background  : var(--color-accent-light);
+    }
+
+
+    /* =============================================================
+       DIVIDER + FOOTER LINK  —  "Already have an account?" row
+    ============================================================= */
+    .divider {
+      height    : 1px;
+      background: var(--color-border);
+      margin    : 1.75rem 0 1.5rem;
+    }
+
+    .form-footer {
+      text-align: center;
+      font-size : 0.8rem;
+      color     : var(--color-text-muted);
+      animation : fieldFadeIn 0.4s 0.35s ease both;
+    }
+
+    .form-footer a {
+      color          : var(--color-accent);
+      font-weight    : 500;
+      text-decoration: none;
+    }
+
+    .form-footer a:hover {
+      text-decoration: underline;
+    }
+
+
+    /* =============================================================
+       RESPONSIVE  —  tighten padding on small screens
+    ============================================================= */
+    @media (max-width: 540px) {
+      .card-body      { padding: 2rem 1.5rem 1.5rem; }
+      .card-header h1 { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       CARD CONTAINER
+       Holds both the form view and the success view.
+       Only one is visible at a time.
+  ============================================================ -->
+  <div class="card">
+
+    <!-- Thin green gradient stripe decorating the top of the card -->
+    <div class="card-stripe"></div>
+
+
+    <!-- ====================  FORM VIEW  ==================== -->
+    <div class="card-body" id="formView">
+
+      <!-- Page title and subtitle -->
+      <div class="card-header">
+        <h1>Create Account</h1>
+        <p>Fill in the details below to get started.</p>
+      </div>
+
+      <!--
+        novalidate    — disables browser built-in validation bubbles
+                        so our custom JS messages are used instead.
+        autocomplete  — off prevents browser autofill interfering with demos.
+      -->
+      <form id="registrationForm" novalidate autocomplete="off">
+
+
+        <!-- ── Full Name ── -->
+        <div class="form-group" id="grp-name">
+          <label for="name">Full Name</label>
+          <div class="input-wrapper">
+            <input type="text" id="name" placeholder="e.g. Jane Doe" />
+            <!-- JS sets this to ✓ or ✕ based on validation -->
+            <span class="status-icon" id="icon-name"></span>
+          </div>
+          <!-- JS writes error text into this element -->
+          <div class="field-message hidden" id="msg-name"></div>
+        </div>
+
+
+        <!-- ── Email Address ── -->
+        <div class="form-group" id="grp-email">
+          <label for="email">Email Address</label>
+          <div class="input-wrapper">
+            <input type="email" id="email" placeholder="you@example.com" />
+            <span class="status-icon" id="icon-email"></span>
+          </div>
+          <div class="field-message hidden" id="msg-email"></div>
+        </div>
+
+
+        <!-- ── Phone Number ── -->
+        <div class="form-group" id="grp-phone">
+          <label for="phone">
+            Phone Number
+            <!-- Hint shows the expected format beside the label -->
+            <span class="label-hint">e.g. +254 7XX XXX XXX</span>
+          </label>
+          <div class="input-wrapper">
+            <input type="tel" id="phone" placeholder="+254 700 000 000" />
+            <span class="status-icon" id="icon-phone"></span>
+          </div>
+          <div class="field-message hidden" id="msg-phone"></div>
+        </div>
+
+
+        <!-- ── Password ── -->
+        <div class="form-group" id="grp-password">
+          <label for="password">Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" placeholder="At least 8 characters" />
+            <!-- Eye button toggles password visibility; JS swaps the SVG paths -->
+            <button
+              type="button"
+              class="password-toggle-btn"
+              id="passwordToggleBtn"
+              aria-label="Toggle password visibility"
+            >
+              <svg
+                id="eyeIcon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="18" height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <!-- Eye-open icon (default state) -->
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Four bar segments coloured by JS: red → orange → yellow → green -->
+          <div class="strength-bar-container">
+            <span id="strengthBar1"></span>
+            <span id="strengthBar2"></span>
+            <span id="strengthBar3"></span>
+            <span id="strengthBar4"></span>
+          </div>
+          <!-- Text label updated by JS e.g. "Weak", "Good", "Strong" -->
+          <div class="strength-label" id="strengthLabel">Enter a password</div>
+
+          <div class="field-message hidden" id="msg-password"></div>
+        </div>
+
+
+        <!-- ── Confirm Password ── -->
+        <div class="form-group" id="grp-confirm">
+          <label for="confirm">Confirm Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="confirm" placeholder="Repeat your password" />
+            <span class="status-icon" id="icon-confirm"></span>
+          </div>
+          <div class="field-message hidden" id="msg-confirm"></div>
+        </div>
+
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          Create Account
+        </button>
+
+      </form>
+
+      <div class="divider"></div>
+      <p class="form-footer">Already have an account? <a href="#">Sign in</a></p>
+
+    </div><!-- /formView -->
+
+
+    <!-- ====================  SUCCESS VIEW  ==================== -->
+    <!--
+      Hidden by default (.success-screen { display: none }).
+      JS adds the class .show after a valid submission.
+    -->
+    <div class="success-screen" id="successView">
+      <div class="success-icon-circle">
+        <svg viewBox="0 0 24 24">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h2>You're all set!</h2>
+      <p>Your account has been created successfully. Welcome aboard.</p>
+      <button class="btn-reset" id="resetBtn">← Back to form</button>
+    </div>
+
+  </div><!-- /card -->
+
+
+  <!-- ============================================================
+       JAVASCRIPT
+       Organised into clearly labelled sections:
+
+         1. Utility helper
+         2. Field state management  (setFieldState, clearFieldState)
+         3. Validators              (one function per field)
+         4. Password strength bar   (calcPasswordStrength, updateStrengthBar)
+         5. Real-time event wiring  (attachFieldListeners + password special case)
+         6. Form submit handler
+         7. Reset handler
+         8. Inject @keyframes shake (must be done via JS)
+  ============================================================ -->
+  <script>
+
+    /* =========================================================
+       1. UTILITY HELPER
+    ========================================================= */
+
+    /**
+     * Shortcut for document.getElementById().
+     * Saves repetitive typing throughout the file.
+     *
+     * @param   {string}      id  - The element's id attribute
+     * @returns {HTMLElement}
+     */
+    function getEl(id) {
+      return document.getElementById(id);
+    }
+
+
+    /* =========================================================
+       2. FIELD STATE MANAGEMENT
+       These two functions control the visual feedback for each
+       form field — green/red border, ✓/✕ icon, error message.
+    ========================================================= */
+
+    /**
+     * Apply a 'valid' or 'invalid' visual state to a form group.
+     *
+     * What it does:
+     *   - Removes any previous .valid / .invalid class
+     *   - Adds the new class to the .form-group wrapper (CSS handles colours)
+     *   - Sets the ✓ or ✕ icon text
+     *   - Shows or hides the error message element
+     *
+     * @param {string} fieldId   - The input's id (e.g. 'name', 'email')
+     * @param {string} state     - Either 'valid' or 'invalid'
+     * @param {string} [message] - Error text to display when state is 'invalid'
+     */
+    function setFieldState(fieldId, state, message = '') {
+      const groupEl  = getEl(`grp-${fieldId}`);   // the .form-group wrapper div
+      const messageEl = getEl(`msg-${fieldId}`);  // the .field-message paragraph
+      const iconEl   = getEl(`icon-${fieldId}`);  // the ✓/✕ span (may be null)
+
+      // Clear previous state before applying the new one
+      groupEl.classList.remove('valid', 'invalid');
+      messageEl.className = 'field-message hidden';
+      if (iconEl) iconEl.textContent = '';
+
+      if (state === 'valid') {
+        groupEl.classList.add('valid');
+        if (iconEl) iconEl.textContent = '✓';
+
+      } else if (state === 'invalid') {
+        groupEl.classList.add('invalid');
+        if (iconEl) iconEl.textContent = '✕';
+        messageEl.textContent = message;
+        messageEl.className   = 'field-message error';
+      }
+    }
+
+    /**
+     * Reset a form group to its neutral, untouched appearance.
+     * Called when the user focuses an invalid field so they get a clean slate.
+     *
+     * @param {string} fieldId - The input's id
+     */
+    function clearFieldState(fieldId) {
+      const groupEl   = getEl(`grp-${fieldId}`);
+      const messageEl = getEl(`msg-${fieldId}`);
+      const iconEl    = getEl(`icon-${fieldId}`);
+
+      groupEl.classList.remove('valid', 'invalid');
+      messageEl.className = 'field-message hidden';
+      if (iconEl) iconEl.textContent = '';
+    }
+
+
+    /* =========================================================
+       3. VALIDATORS
+       Each function receives the current field value, checks it
+       against a set of rules, and returns a result object:
+
+         { ok: true }                — value passes all rules
+         { ok: false, msg: '...' }  — value fails, with a reason
+
+       Keeping validators as pure functions (no DOM access) makes
+       them easy to test and reuse independently.
+    ========================================================= */
+
+    /**
+     * Validate: Full Name
+     * Rules: required  |  min 2 characters  |  letters, spaces, hyphens, apostrophes only
+     */
+    function validateName(value) {
+      const trimmed = value.trim();
+
+      if (!trimmed)
+        return { ok: false, msg: 'Full name is required.' };
+
+      if (trimmed.length < 2)
+        return { ok: false, msg: 'Name must be at least 2 characters.' };
+
+      if (!/^[A-Za-z\s'\-]+$/.test(trimmed))
+        return { ok: false, msg: 'Name may only contain letters, spaces, hyphens, or apostrophes.' };
+
+      return { ok: true };
+    }
+
+    /**
+     * Validate: Email Address
+     * Rules: required  |  must match basic email pattern (someone@domain.tld)
+     */
+    function validateEmail(value) {
+      const trimmed    = value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!trimmed)
+        return { ok: false, msg: 'Email address is required.' };
+
+      if (!emailRegex.test(trimmed))
+        return { ok: false, msg: 'Please enter a valid email address.' };
+
+      return { ok: true };
+    }
+
+    /**
+     * Validate: Phone Number
+     * Rules: required  |  7–15 digits  |  optional leading +  |  spaces/dashes ignored
+     */
+    function validatePhone(value) {
+      // Strip spaces, hyphens, and parentheses before testing the digit count
+      const digitsOnly  = value.replace(/[\s\-()]/g, '');
+      const phoneRegex  = /^\+?[0-9]{7,15}$/;
+
+      if (!digitsOnly)
+        return { ok: false, msg: 'Phone number is required.' };
+
+      if (!phoneRegex.test(digitsOnly))
+        return { ok: false, msg: 'Enter a valid phone number (7–15 digits).' };
+
+      return { ok: true };
+    }
+
+    /**
+     * Validate: Password
+     * Rules: required  |  min 8 chars  |  1 uppercase  |  1 number  |  1 special character
+     */
+    function validatePassword(value) {
+      if (!value)
+        return { ok: false, msg: 'Password is required.' };
+
+      if (value.length < 8)
+        return { ok: false, msg: 'Password must be at least 8 characters.' };
+
+      if (!/[A-Z]/.test(value))
+        return { ok: false, msg: 'Include at least one uppercase letter.' };
+
+      if (!/[0-9]/.test(value))
+        return { ok: false, msg: 'Include at least one number.' };
+
+      if (!/[^A-Za-z0-9]/.test(value))
+        return { ok: false, msg: 'Include at least one special character (e.g. @, #, !).' };
+
+      return { ok: true };
+    }
+
+    /**
+     * Validate: Confirm Password
+     * Rules: required  |  must exactly match the password field
+     */
+    function validateConfirmPassword(value) {
+      const passwordValue = getEl('password').value;
+
+      if (!value)
+        return { ok: false, msg: 'Please confirm your password.' };
+
+      if (value !== passwordValue)
+        return { ok: false, msg: 'Passwords do not match.' };
+
+      return { ok: true };
+    }
+
+
+    /* =========================================================
+       4. PASSWORD STRENGTH BAR
+       Scores the password on 4 criteria (one point each) and
+       colours the bar segments from red (score 1) to green (score 4).
+    ========================================================= */
+
+    // DOM references to the four bar segments
+    const strengthBarSegments = [
+      getEl('strengthBar1'),
+      getEl('strengthBar2'),
+      getEl('strengthBar3'),
+      getEl('strengthBar4'),
+    ];
+
+    // Colour and label for each score level (array index = score - 1)
+    const STRENGTH_COLORS = ['#e74c3c', '#e67e22', '#f1c40f', '#2a6b4f'];
+    const STRENGTH_LABELS = ['Weak',    'Fair',    'Good',    'Strong' ];
+
+    /**
+     * Score a password from 0 to 4.
+     * One point is awarded for each criterion the password meets.
+     *
+     * @param   {string} password
+     * @returns {number} score between 0 and 4
+     */
+    function calcPasswordStrength(password) {
+      let score = 0;
+      if (password.length >= 8)          score++;  // long enough
+      if (/[A-Z]/.test(password))        score++;  // has uppercase letter
+      if (/[0-9]/.test(password))        score++;  // has number
+      if (/[^A-Za-z0-9]/.test(password)) score++;  // has special character
+      return score;
+    }
+
+    /**
+     * Update the four bar segments and the text label
+     * to reflect the current password's strength score.
+     *
+     * @param {string} password - The current value of the password input
+     */
+    function updateStrengthBar(password) {
+      const score       = password ? calcPasswordStrength(password) : 0;
+      const labelEl     = getEl('strengthLabel');
+      const activeColor = STRENGTH_COLORS[score - 1];  // undefined when score is 0
+
+      // Colour filled segments; leave unfilled ones grey
+      strengthBarSegments.forEach((segment, index) => {
+        segment.style.background = index < score
+          ? activeColor
+          : 'var(--color-border)';
+      });
+
+      // Update text label
+      if (!password) {
+        labelEl.textContent = 'Enter a password';
+        labelEl.style.color = 'var(--color-text-muted)';
+      } else {
+        labelEl.textContent = STRENGTH_LABELS[score - 1] || 'Very weak';
+        labelEl.style.color = activeColor || '#e74c3c';
+      }
+    }
+
+
+    /* =========================================================
+       5. REAL-TIME EVENT WIRING
+       attachFieldListeners() sets up three events on any input:
+
+         input — validate while the user types
+                 (empty field is silently cleared so errors don't
+                  appear before the user has had a chance to type)
+
+         blur  — validate when the user leaves the field,
+                 including showing a "required" error if empty
+
+         focus — clear any error so the user gets a clean start
+    ========================================================= */
+
+    /**
+     * Attach real-time validation events to a standard field.
+     *
+     * @param {string}   fieldId   - The input element's id
+     * @param {Function} validator - The matching validate* function above
+     */
+    function attachFieldListeners(fieldId, validator) {
+      const inputEl = getEl(fieldId);
+
+      // Validate as the user types
+      inputEl.addEventListener('input', () => {
+        if (inputEl.value === '') {
+          // Don't show an error while the field is being cleared
+          clearFieldState(fieldId);
+          return;
+        }
+        const result = validator(inputEl.value);
+        result.ok
+          ? setFieldState(fieldId, 'valid')
+          : setFieldState(fieldId, 'invalid', result.msg);
+      });
+
+      // Validate (including required check) when focus leaves the field
+      inputEl.addEventListener('blur', () => {
+        if (!inputEl.value) {
+          // Run the validator with an empty string to get the "required" message
+          const result = validator('');
+          setFieldState(fieldId, 'invalid', result.msg);
+          return;
+        }
+        const result = validator(inputEl.value);
+        result.ok
+          ? setFieldState(fieldId, 'valid')
+          : setFieldState(fieldId, 'invalid', result.msg);
+      });
+
+      // Give the user a fresh start when they click back into an invalid field
+      inputEl.addEventListener('focus', () => {
+        if (getEl(`grp-${fieldId}`).classList.contains('invalid')) {
+          clearFieldState(fieldId);
+        }
+      });
+    }
+
+    // Wire up all standard fields
+    attachFieldListeners('name',    validateName);
+    attachFieldListeners('email',   validateEmail);
+    attachFieldListeners('phone',   validatePhone);
+    attachFieldListeners('confirm', validateConfirmPassword);
+
+    // ── Password is handled separately because it also drives the strength bar
+    //    and needs to re-validate the "Confirm Password" field when it changes.
+    const passwordInput = getEl('password');
+
+    passwordInput.addEventListener('input', () => {
+      // Always update the strength bar, even for an empty value
+      updateStrengthBar(passwordInput.value);
+
+      if (passwordInput.value === '') {
+        clearFieldState('password');
+      } else {
+        const result = validatePassword(passwordInput.value);
+        result.ok
+          ? setFieldState('password', 'valid')
+          : setFieldState('password', 'invalid', result.msg);
+      }
+
+      // If "Confirm Password" already has a value, re-validate it — the user
+      // may have changed the password so that it now matches or mismatches.
+      const confirmValue = getEl('confirm').value;
+      if (confirmValue) {
+        const confirmResult = validateConfirmPassword(confirmValue);
+        confirmResult.ok
+          ? setFieldState('confirm', 'valid')
+          : setFieldState('confirm', 'invalid', confirmResult.msg);
+      }
+    });
+
+    passwordInput.addEventListener('blur', () => {
+      if (!passwordInput.value) {
+        setFieldState('password', 'invalid', 'Password is required.');
+        return;
+      }
+      const result = validatePassword(passwordInput.value);
+      result.ok
+        ? setFieldState('password', 'valid')
+        : setFieldState('password', 'invalid', result.msg);
+    });
+
+    passwordInput.addEventListener('focus', () => {
+      if (getEl('grp-password').classList.contains('invalid')) {
+        clearFieldState('password');
+      }
+    });
+
+
+    // ── Password show / hide toggle ──
+    getEl('passwordToggleBtn').addEventListener('click', () => {
+      const pwInput = getEl('password');
+      const eyeIcon = getEl('eyeIcon');
+
+      if (pwInput.type === 'password') {
+        // Show password as plain text
+        pwInput.type = 'text';
+        // Swap to a "crossed-out eye" SVG to indicate the password is visible
+        eyeIcon.innerHTML = `
+          <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+          <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+          <line x1="1" y1="1" x2="23" y2="23"/>`;
+      } else {
+        // Hide password again
+        pwInput.type = 'password';
+        // Swap back to the standard open-eye SVG
+        eyeIcon.innerHTML = `
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>`;
+      }
+    });
+
+
+    /* =========================================================
+       6. FORM SUBMIT HANDLER
+       On submit:
+         • Validate every field
+         • If anything fails — highlight errors and shake the button
+         • If everything passes — play a ripple then show success screen
+    ========================================================= */
+
+    // Lookup table: maps each field id to its validator
+    const formFields = [
+      { id: 'name',     validator: validateName },
+      { id: 'email',    validator: validateEmail },
+      { id: 'phone',    validator: validatePhone },
+      { id: 'password', validator: validatePassword },
+      { id: 'confirm',  validator: validateConfirmPassword },
+    ];
+
+    getEl('registrationForm').addEventListener('submit', (event) => {
+      // Stop the browser from reloading the page
+      event.preventDefault();
+
+      // Validate every field and track whether all passed
+      let allFieldsAreValid = true;
+
+      formFields.forEach(({ id, validator }) => {
+        const value  = getEl(id).value;
+        const result = validator(value);
+
+        if (result.ok) {
+          setFieldState(id, 'valid');
+        } else {
+          setFieldState(id, 'invalid', result.msg);
+          allFieldsAreValid = false;
+        }
+      });
+
+      // Stop here and shake the button if any field failed
+      if (!allFieldsAreValid) {
+        shakeSubmitButton();
+        return;
+      }
+
+      // All fields are valid — show ripple then transition to success screen
+      addRippleToButton();
+      setTimeout(showSuccessScreen, 400);  // wait for ripple animation to finish
+    });
+
+    /**
+     * Animate the submit button with a horizontal shake
+     * to signal that there are validation errors.
+     */
+    function shakeSubmitButton() {
+      const btn = getEl('submitBtn');
+      // Reset the animation property first so re-triggering works correctly
+      btn.style.animation = 'none';
+      void btn.offsetWidth;              // force a reflow to restart the animation
+      btn.style.animation = 'shake 0.4s ease';
+    }
+
+    /**
+     * Create and inject a ripple span inside the submit button.
+     * The @keyframes rippleExpand (defined in CSS) handles the actual animation.
+     */
+    function addRippleToButton() {
+      const btn    = getEl('submitBtn');
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+
+      // Size the ripple to cover the entire button
+      const size = Math.max(btn.offsetWidth, btn.offsetHeight);
+      ripple.style.width      = size + 'px';
+      ripple.style.height     = size + 'px';
+      // Centre it in the button
+      ripple.style.left       = '50%';
+      ripple.style.top        = '50%';
+      ripple.style.marginLeft = `-${size / 2}px`;
+      ripple.style.marginTop  = `-${size / 2}px`;
+
+      btn.appendChild(ripple);
+    }
+
+    /**
+     * Hide the form and reveal the success confirmation screen.
+     */
+    function showSuccessScreen() {
+      getEl('formView').style.display = 'none';
+      getEl('successView').classList.add('show');
+    }
+
+
+    /* =========================================================
+       7. RESET HANDLER
+       The "Back to form" button clears everything and shows the
+       blank form again.
+    ========================================================= */
+    getEl('resetBtn').addEventListener('click', () => {
+      // Clear all input values using the native form reset
+      getEl('registrationForm').reset();
+
+      // Remove validation state classes and messages from every field
+      formFields.forEach(({ id }) => clearFieldState(id));
+
+      // Reset the strength bar to its initial empty state
+      updateStrengthBar('');
+
+      // Swap screens: hide success, show form
+      getEl('successView').classList.remove('show');
+      getEl('formView').style.display = '';
+    });
+
+
+    /* =========================================================
+       8. INJECT @keyframes shake
+       This must be added via JavaScript because it cannot be
+       declared inside a <style> block that has already been parsed
+       at runtime without a CSS-in-JS approach.
+    ========================================================= */
+    const shakeStyleTag = document.createElement('style');
+    shakeStyleTag.textContent = `
+      @keyframes shake {
+        0%,  100% { transform: translateX(0);   }
+        20%        { transform: translateX(-6px); }
+        40%        { transform: translateX( 6px); }
+        60%        { transform: translateX(-4px); }
+        80%        { transform: translateX( 4px); }
+      }
+    `;
+    document.head.appendChild(shakeStyleTag);
+
+  </script>
+</body>
+</html>

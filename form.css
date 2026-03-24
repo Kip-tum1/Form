@@ -1,0 +1,352 @@
+:root {
+    --bg:        #f7f4ef;
+    --card:      #ffffff;
+    --ink:       #1a1a18;
+    --muted:     #7a7a72;
+    --border:    #e0ddd6;
+    --accent:    #2a6b4f;
+    --accent-lt: #e8f4ee;
+    --error:     #c0392b;
+    --error-lt:  #fdf0ee;
+    --warn:      #c87033;
+    --warn-lt:   #fdf3eb;
+    --success:   #2a6b4f;
+    --radius:    10px;
+    --shadow:    0 8px 48px rgba(0,0,0,0.09);
+    --transition: 0.22s ease;
+    --font-head: 'DM Serif Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+   *, *::before, *::after { 
+    box-sizing: border-box; 
+    margin: 0; padding: 0;
+ }
+
+body {
+    background: var(--bg);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+.card {
+    position: relative;
+    z-index: 1;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 500px;
+    overflow: hidden;
+    animation: cardIn 0.55s cubic-bezier(.22,1,.36,1) both;
+}
+ @keyframes cardIn {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Accent stripe at top */
+  .card-stripe {
+    height: 5px;
+    background: linear-gradient(90deg, var(--accent), #4aab7f);
+  }
+
+  .card-body {
+    padding: 2.5rem 2.5rem 2rem;
+  }
+
+  .card-header {
+    margin-bottom: 2rem;
+  }
+
+  .card-header h1 {
+    font-family: var(--font-head);
+    font-size: 2rem;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+  }
+
+  .card-header p {
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 300;
+  }
+
+  /* ── FORM GROUP ── */
+  .form-group {
+    margin-bottom: 1.4rem;
+    animation: fieldIn 0.4s ease both;
+  }
+
+  .form-group:nth-child(1) { animation-delay: 0.05s }
+  .form-group:nth-child(2) { animation-delay: 0.10s }
+  .form-group:nth-child(3) { animation-delay: 0.15s }
+  .form-group:nth-child(4) { animation-delay: 0.20s }
+  .form-group:nth-child(5) { animation-delay: 0.25s }
+
+  @keyframes fieldIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .form-group label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.775rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 0.45rem;
+  }
+
+  .label-hint {
+    font-weight: 300;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  /* ── INPUT WRAPPER ── */
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-wrap input {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem 2.6rem 0.75rem 1rem;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+  }
+
+  .input-wrap input::placeholder { color: #b5b2ab; }
+
+  .input-wrap input:focus {
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--accent-lt);
+  }
+
+  /* Status icon inside input */
+  .status-icon {
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+
+  /* Password toggle button */
+  .pw-toggle {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.2rem;
+    transition: color var(--transition);
+  }
+
+  .pw-toggle:hover { color: var(--ink); }
+
+  /* States: valid / invalid */
+  .form-group.valid .input-wrap input {
+    border-color: var(--success);
+    background: #fff;
+  }
+  .form-group.valid .status-icon { opacity: 1; color: var(--success); }
+
+  .form-group.invalid .input-wrap input {
+    border-color: var(--error);
+    background: var(--error-lt);
+    box-shadow: 0 0 0 3px rgba(192,57,43,0.08);
+  }
+  .form-group.invalid .status-icon { opacity: 1; color: var(--error); }
+
+  /* ── ERROR / HINT MESSAGES ── */
+  .msg {
+    font-size: 0.78rem;
+    margin-top: 0.4rem;
+    min-height: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: opacity var(--transition);
+  }
+
+  .msg.error  { color: var(--error); }
+  .msg.hint   { color: var(--muted); }
+  .msg.hidden { opacity: 0; pointer-events: none; }
+
+  /* ── PASSWORD STRENGTH ── */
+  .strength-bar {
+    display: flex;
+    gap: 4px;
+    margin-top: 0.5rem;
+  }
+
+  .strength-bar span {
+    flex: 1;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--border);
+    transition: background 0.3s ease;
+  }
+
+  .strength-label {
+    font-size: 0.75rem;
+    margin-top: 0.3rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 0.3s;
+  }
+
+  /* ── SUBMIT BUTTON ── */
+  .btn-submit {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.9rem;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+    position: relative;
+    overflow: hidden;
+    animation: fieldIn 0.4s 0.3s ease both;
+  }
+
+  .btn-submit:hover {
+    background: #1f5239;
+    box-shadow: 0 6px 24px rgba(42,107,79,0.3);
+    transform: translateY(-1px);
+  }
+
+  .btn-submit:active { transform: translateY(0); }
+
+  /* Ripple on click */
+  .btn-submit .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    transform: scale(0);
+    animation: ripple 0.5s linear;
+    pointer-events: none;
+  }
+
+  @keyframes ripple {
+    to { transform: scale(4); opacity: 0; }
+  }
+
+  /* ── SUCCESS STATE ── */
+  .success-overlay {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 3.5rem 2.5rem;
+    animation: cardIn 0.5s ease both;
+  }
+
+  .success-overlay.show { display: flex; }
+
+  .success-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--accent-lt);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    animation: popIn 0.5s 0.1s cubic-bezier(.34,1.56,.64,1) both;
+  }
+
+  .success-icon svg { width: 34px; height: 34px; stroke: var(--accent); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .success-overlay h2 {
+    font-family: var(--font-head);
+    font-size: 1.8rem;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .success-overlay p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 300;
+    max-width: 300px;
+    line-height: 1.6;
+  }
+
+  .btn-reset {
+    margin-top: 2rem;
+    padding: 0.7rem 2rem;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--ink);
+    transition: border-color var(--transition), background var(--transition);
+  }
+
+  .btn-reset:hover { border-color: var(--accent); background: var(--accent-lt); }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.75rem 0 1.5rem;
+  }
+
+  .form-footer {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    animation: fieldIn 0.4s 0.35s ease both;
+  }
+
+  .form-footer a { color: var(--accent); font-weight: 500; text-decoration: none; }
+  .form-footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 540px) {
+    .card-body { padding: 2rem 1.5rem 1.5rem; }
+    .card-header h1 { font-size: 1.7rem; }
+  }
